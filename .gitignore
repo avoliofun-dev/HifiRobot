@@ -1,0 +1,13 @@
+# Gradle / Android build artifacts
+.gradle/
+**/build/
+.cxx/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

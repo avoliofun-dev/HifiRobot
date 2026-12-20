@@ -1,0 +1,390 @@
+# MASTER PROMPT — VOLIOFUN COMPANION V1
+
+**Project:** Voliofun Smart Display Ecosystem  
+**Application:** Voliofun Companion V1  
+**Platform:** Android Native  
+**Language:** Kotlin  
+**Target Hardware:** ESP32 DevKit V1 + TFT ST7789 1.9 inch 170×320  
+**Communication:** Bluetooth Classic SPP  
+**Firmware Target:** Voliofun Smart Display V1.1
+
+## 1. PROJECT OBJECTIVE
+
+Develop a complete Android application named Voliofun Companion V1.
+
+The application connects an Android smartphone to an ESP32-based robot display using Bluetooth Classic SPP.
+
+Its primary purpose is to forward smartphone notifications, battery information, and navigation instructions to the ESP32.
+
+The application must work without Raspberry Pi, cloud server, or external backend.
+
+The ESP32 handles all display rendering.
+
+The Android application handles data collection, processing, filtering, and transmission.
+
+## 2. TECHNOLOGY STACK
+
+Use:
+
+- Kotlin.
+- Android Studio.
+- Android Jetpack Compose.
+- Material 3.
+- NotificationListenerService.
+- Bluetooth Classic SPP.
+- Android BatteryManager.
+- Android system APIs.
+- Kotlin Coroutines.
+- DataStore for settings.
+- Gson or kotlinx.serialization for JSON.
+
+Use a clean architecture with separate data, service, Bluetooth, and UI layers.
+
+Set a suitable Android minimum SDK and target the latest stable Android SDK available in the development environment.
+
+## 3. BLUETOOTH CONNECTION
+
+The ESP32 Bluetooth device configuration:
+
+Device name: VOLIOFUN_DISPLAY
+
+Protocol: Bluetooth Classic SPP.
+
+Communication format: JSON.
+
+Delimiter: Newline (\n).
+
+Implement:
+
+- Scan or list previously paired devices.
+- Find VOLIOFUN_DISPLAY.
+- Connect and disconnect.
+- Connection status.
+- Automatic reconnection with configurable retry.
+- Connection timeout.
+- Error handling.
+- Bluetooth permission handling for Android 12 and newer.
+- Background connection management using an appropriately declared foreground service when required.
+
+Use a configurable Bluetooth connection manager.
+
+Do not assume that the Bluetooth connection will always remain active.
+
+## 4. NOTIFICATION LISTENER
+
+Implement Android NotificationListenerService.
+
+Request Notification Access through Android Settings.
+
+Allow the user to select which applications may forward notifications.
+
+Support notifications from:
+
+- WhatsApp.
+- WhatsApp Business.
+- Gmail.
+- Instagram.
+- Telegram.
+- Facebook.
+- Messenger.
+- YouTube.
+- TikTok.
+- SMS.
+- Other Android applications.
+
+Extract available notification information:
+
+- Package name.
+- Application name.
+- Sender.
+- Notification title.
+- Message content.
+- Notification timestamp.
+- Notification category.
+
+Use Notification.EXTRA_TITLE and Notification.EXTRA_TEXT where available.
+
+Support MessagingStyle notifications and bundled notifications where possible.
+
+Do not guarantee extraction of content that the source application does not expose.
+
+Implement:
+
+- Duplicate notification filtering.
+- Notification grouping.
+- Notification cancellation handling.
+- Sensitive notification filtering.
+- Maximum text length.
+- Notification forwarding toggle.
+- Per-application enable/disable.
+- Notification preview in the Android application.
+
+Never access private WhatsApp databases or bypass Android security.
+
+## 5. PHONE BATTERY MONITOR
+
+Use Android BatteryManager and battery broadcasts.
+
+Read:
+
+- Battery percentage.
+- Charging status.
+- Charging or discharging state.
+
+Send battery information to ESP32 every 60 seconds or when battery level changes significantly.
+
+JSON format:
+
+{"type":"battery","level":85,"charging":true}
+
+## 6. NAVIGATION INTEGRATION
+
+Create a modular NavigationProvider interface.
+
+Initial implementation:
+
+- Receive available navigation notifications from Android.
+- Detect direction instructions when exposed by the notification.
+- Extract distance information when available.
+- Normalize direction into:
+  LEFT
+  RIGHT
+  STRAIGHT
+  UTURN
+  ARRIVED
+- Send navigation instructions to ESP32.
+
+JSON format:
+
+{"type":"navigation","direction":"LEFT","distance":"200 m"}
+
+Important:
+
+Do not assume Google Maps exposes all navigation data through NotificationListenerService.
+
+Create a separate navigation integration module that can later support an official navigation SDK or other authorized navigation data source.
+
+When navigation data cannot be extracted, display an appropriate unavailable status rather than inventing directions.
+
+## 7. PHONE CALL INFORMATION
+
+Forward available incoming call notifications.
+
+JSON:
+
+{"type":"call","caller":"Andi"}
+
+Respect Android permissions and privacy restrictions.
+
+Do not implement call recording.
+
+## 8. OTHER SMARTPHONE INFORMATION
+
+Support:
+
+- Date and time.
+- Battery level.
+- Charging state.
+- Bluetooth connection.
+- Wi-Fi connection status.
+- Optional calendar reminders through authorized Calendar APIs.
+
+The application must not collect unnecessary personal information.
+
+## 9. JSON COMMUNICATION PROTOCOL
+
+Use a consistent JSON protocol with newline delimiter.
+
+WhatsApp example:
+
+{"type":"notification","app":"WhatsApp","sender":"Budi","message":"Halo, bagaimana kabarmu?"}
+
+Gmail example:
+
+{"type":"notification","app":"Gmail","sender":"Admin","message":"Email baru diterima"}
+
+Instagram example:
+
+{"type":"notification","app":"Instagram","sender":"User123","message":"Mengirim pesan"}
+
+Navigation example:
+
+{"type":"navigation","direction":"LEFT","distance":"200 m"}
+
+Battery example:
+
+{"type":"battery","level":85,"charging":true}
+
+Call example:
+
+{"type":"call","caller":"Andi"}
+
+Home example:
+
+{"type":"home"}
+
+Ensure all outgoing messages match the ESP32 firmware protocol.
+
+Add JSON serialization, newline framing, connection validation, and message size limits.
+
+## 10. ANDROID UI DESIGN
+
+Create a modern dark-mode interface with VOLIOFUN branding.
+
+Main dashboard:
+
+- VOLIOFUN logo.
+- Bluetooth connection status.
+- Connected ESP32 device name.
+- Smartphone battery level.
+- Notification service status.
+- Number of forwarded notifications.
+
+Notifications page:
+
+- List installed applications.
+- Application icons.
+- Enable/disable forwarding.
+- Notification preview.
+- Clear notification history.
+
+Navigation page:
+
+- Navigation forwarding status.
+- Current available direction.
+- Distance information.
+- Navigation data availability.
+
+Bluetooth page:
+
+- Paired devices.
+- Connect button.
+- Disconnect button.
+- Connection indicator.
+
+Settings page:
+
+- Notification privacy.
+- Maximum notification text length.
+- Auto reconnect.
+- Battery update interval.
+- Clear temporary data.
+- About Voliofun.
+
+## 11. PRIVACY AND SECURITY
+
+- Notification Access must be explicitly authorized by the user.
+- Never transmit notification contents without permission.
+- Provide a master notification forwarding switch.
+- Allow application-specific filtering.
+- Do not store private message contents permanently.
+- Do not upload personal information to cloud servers.
+- Provide an option to hide message previews.
+- Respect Android background execution restrictions.
+
+## 12. PROJECT STRUCTURE
+
+Organize the project:
+
+app/
+  src/main/
+    java/
+      com/voliofun/companion/
+        MainActivity.kt
+        bluetooth/
+          BluetoothManager.kt
+          BluetoothService.kt
+          BluetoothRepository.kt
+        notification/
+          NotificationListener.kt
+          NotificationProcessor.kt
+          NotificationFilter.kt
+        navigation/
+          NavigationProvider.kt
+          NavigationProcessor.kt
+        battery/
+          BatteryMonitor.kt
+        protocol/
+          MessageProtocol.kt
+          JsonSerializer.kt
+        data/
+          SettingsRepository.kt
+        ui/
+          DashboardScreen.kt
+          NotificationsScreen.kt
+          NavigationScreen.kt
+          BluetoothScreen.kt
+          SettingsScreen.kt
+
+## 13. DEVELOPMENT PHASES
+
+PHASE 1:
+Create Android project, dashboard, and Bluetooth connection.
+
+PHASE 2:
+Connect to ESP32 and transmit test JSON messages.
+
+PHASE 3:
+Implement NotificationListenerService.
+
+PHASE 4:
+Implement WhatsApp, Gmail, Instagram, and Telegram filtering.
+
+PHASE 5:
+Implement battery monitoring and transmission.
+
+PHASE 6:
+Implement navigation notification integration.
+
+PHASE 7:
+Implement call notifications and additional smartphone information.
+
+PHASE 8:
+Test the complete Android-to-ESP32 system.
+
+## 14. REQUIRED DELIVERABLES
+
+Generate:
+
+1. Complete Android Studio project.
+2. Complete Kotlin source code.
+3. AndroidManifest.xml.
+4. Required permissions.
+5. Bluetooth connection implementation.
+6. Notification listener implementation.
+7. Battery monitoring implementation.
+8. Navigation integration architecture.
+9. JSON protocol documentation.
+10. Build and installation instructions.
+11. Debugging instructions.
+12. Test cases for every feature.
+
+Generate working source code, not pseudocode.
+
+Do not omit required files or imports.
+
+## 15. IMPORTANT DEVELOPMENT RULE
+
+Develop incrementally.
+
+First ensure Bluetooth communication with the existing ESP32 firmware works.
+
+Then implement notification forwarding.
+
+Then battery monitoring.
+
+Then navigation.
+
+Do not rewrite the ESP32 firmware unnecessarily.
+
+Preserve compatibility with:
+
+ESP32 DevKit V1
+TFT ST7789 1.9 inch
+Bluetooth Classic SPP
+VOLIOFUN_DISPLAY
+
+Final objective:
+
+Create a reliable smartphone companion application that turns the Voliofun robot display into a personalized smartphone information dashboard.
+:::
